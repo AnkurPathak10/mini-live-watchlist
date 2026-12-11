@@ -22,14 +22,31 @@ current quote's sequence number. Duplicate and late ticks leave both the
 stored quote and its last update time untouched. The simulator and store live
 on `globalThis` so development hot reload reuses the same timers and quotes.
 
-Level 1 is complete. Level 2 adds a live five-ticker watchlist with SSE and
-stale detection. SSE fits the one-way feed and the browser reconnects
-automatically. Level 3 exposes `get_quote` over MCP. Level 4 adds the summary
-button and checks the LLM's output against facts computed on the server.
+## Level 2
+
+The five-ticker watchlist uses Server-Sent Events (SSE). Prices only flow from
+the server to the browser, SSE needs no extra library, and the browser's
+`EventSource` reconnects automatically.
+
+The stream sends raw ticks, including duplicates and late deliveries. The
+browser uses the same sequence rule as the server. Its one-second timer
+marks a row stale when `now - lastUpdateAt > 5000`. Only an accepted tick
+refreshes that ticker's timestamp. The snapshot carries the current age of
+each quote and replaces the browser state on reconnect, even if a server
+restart reset the sequences.
+
+With the watchlist open in development, visit
+[the freeze endpoint](http://localhost:3000/api/dev/freeze?symbol=T01) in a
+second tab to freeze T01 for eight seconds. The row dims and shows **STALE**
+after five seconds without a newer tick. The next accepted tick clears it.
+
+Levels 1 and 2 are complete. Level 3 will expose `get_quote` over MCP, and
+Level 4 will add the summary button and verify the LLM's output against
+server-computed facts.
 
 ## AI mistake log
 
-Codex helped scaffold the app and implement and verify Level 1. It first tried
+Codex helped scaffold the app and implement and verify Levels 1 and 2. It first tried
 to run `create-next-app` in the repository root. The CLI rejected the existing
 `Files/` directory, so Codex generated the scaffold in a temporary directory
 and moved the generated files into the root.

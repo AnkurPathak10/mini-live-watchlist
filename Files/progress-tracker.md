@@ -24,9 +24,20 @@
 - Used a controlled clock and random inputs to verify price math, raw subscriber delivery and cleanup, preservation of opening price and last update time, and singleton reuse.
 - Level 1 complete. Ran Prettier, ESLint, and `tsc --noEmit`.
 
+### Level 2
+
+- Confirmed Level 1 was committed and read the full Level 2 feature spec and project guides.
+- Added the shared watchlist logic, SSE route, keepalive and disconnect cleanup, and the development freeze endpoint.
+- Built the live five-ticker page with INR prices, signed change percentages, connection status, and a client timer for stale rows.
+- Updated the architecture and README with the SSE contract and freeze helper.
+- Checked snapshot order and age, raw ticker filtering, duplicate and late deliveries, validation parity with the quotes route, the 15-second ping, and disconnect cleanup.
+- Verified in Chrome that prices updated without refreshing, the forced freeze showed and cleared the stale badge, one stream remained open after mount, and closing the tab released its subscription. Inspected the page in both system color schemes.
+- Stopped and restarted the server with the watchlist open. The browser showed Reconnecting, all rows became stale, and a new snapshot restored live updates after the server reset its sequences.
+- Checked the sequence and stale boundary rules with controlled inputs and verified the freeze endpoint returns 404 in production.
+- Level 2 complete. Ran Prettier, ESLint, and `tsc --noEmit`.
+
 ### Remaining
 
-- Level 2: Live watchlist, SSE, and stale detection.
 - Level 3: MCP `get_quote` and client verification.
 - Level 4: AI summary with server-computed facts and a number check.
 - Final submission materials described in the PDF: shared repository link, session recording, and demo video.

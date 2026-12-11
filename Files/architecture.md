@@ -26,16 +26,18 @@ src/
   app/
     layout.tsx               # Root App Router layout
     globals.css              # Tailwind CSS and system color scheme
-    page.tsx                 # Starter page; Level 2 adds the live watchlist
+    page.tsx                 # Level 2: live watchlist page
     api/
       quotes/route.ts        # Level 1: GET /api/quotes?symbols=T01,T02
       stream/route.ts        # Level 2: SSE stream of ticks
+      dev/freeze/route.ts    # Level 2: development-only ticker freeze
       mcp/route.ts           # Level 3: MCP streamable HTTP endpoint
       summarize/route.ts     # Level 4: POST, builds facts, calls LLM
   lib/
     simulator.ts             # Price generator + misbehaving delivery layer
     store.ts                 # In-memory latest-price store + seq rule
     validate.ts              # Symbol validation (shared by API and MCP)
+    watchlist.ts             # Watchlist constants and pure quote state updates
     summary.ts               # Level 4: compute facts + number check
   components/
     Watchlist.tsx            # Table of 5 tickers
@@ -87,7 +89,16 @@ src/
 - SSE (`text/event-stream`). Sends ticks for the watchlist symbols as they are
   delivered, including duplicates and late ones (the client filters them).
 - Sends an initial snapshot of latest prices when a client connects.
-- Cleans up its listener when the client disconnects.
+- Includes each quote's age in the snapshot. The browser replaces its state
+  with that snapshot when it reconnects, including after a server restart.
+- Sends a keepalive comment every 15 seconds and cleans up its listener and
+  timer when the client disconnects.
+
+### GET /api/dev/freeze?symbol=T01 (Level 2)
+
+- Freezes one ticker for 8 seconds in development and returns its symbol and
+  the duration in milliseconds. Returns 400 for invalid input and 404 in
+  production.
 
 ### POST /api/mcp (Level 3)
 

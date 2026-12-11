@@ -5,6 +5,7 @@ type TickListener = (tick: Tick) => void;
 
 interface Simulator {
   subscribe(listener: TickListener): () => void;
+  freezeTicker(symbol: string, ms: number): void;
 }
 
 const globals = globalThis as typeof globalThis & { __simulator?: Simulator };
@@ -75,6 +76,10 @@ function createAndStartSimulator(): Simulator {
         listeners.delete(listener);
       };
     },
+    freezeTicker(symbol, ms) {
+      const ticker = tickers.find((ticker) => ticker.tick.symbol === symbol);
+      if (ticker) ticker.frozenUntil = Date.now() + ms;
+    },
   };
 }
 
@@ -84,4 +89,8 @@ export function ensureSimulator(): Simulator {
 
 export function subscribe(listener: TickListener): () => void {
   return ensureSimulator().subscribe(listener);
+}
+
+export function freezeTicker(symbol: string, ms = 8000): void {
+  ensureSimulator().freezeTicker(symbol, ms);
 }

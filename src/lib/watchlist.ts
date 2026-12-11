@@ -49,6 +49,6 @@ export function isStale(row: RowState, now: number): boolean {
   return now - row.lastUpdateAt > STALE_AFTER_MS;
 }
 
-export function changePct(row: RowState): number {
+export function changePct(row: Pick<RowState, "price" | "openPrice">): number {
   return ((row.price - row.openPrice) / row.openPrice) * 100;
 }

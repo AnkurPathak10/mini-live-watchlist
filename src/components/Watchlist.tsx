@@ -8,6 +8,7 @@ import {
   WATCHLIST,
   type WatchlistState,
 } from "@/lib/watchlist";
+import SummaryPanel from "./SummaryPanel";
 import TickerRow from "./TickerRow";
 
 type Status = "connecting" | "live" | "reconnecting";
@@ -102,12 +103,17 @@ export default function Watchlist({ children }: { children: ReactNode }) {
         </span>
       </header>
       {watchlist && (
-        <ul className="divide-line border-line bg-surface divide-y rounded-xl border">
-          {WATCHLIST.map((symbol) => {
-            const row = watchlist[symbol];
-            return row ? <TickerRow key={symbol} row={row} now={now} /> : null;
-          })}
-        </ul>
+        <>
+          <ul className="divide-line border-line bg-surface divide-y rounded-xl border">
+            {WATCHLIST.map((symbol) => {
+              const row = watchlist[symbol];
+              return row ? (
+                <TickerRow key={symbol} row={row} now={now} />
+              ) : null;
+            })}
+          </ul>
+          <SummaryPanel />
+        </>
       )}
     </>
   );

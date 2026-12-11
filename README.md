@@ -57,12 +57,37 @@ the same in-memory store as the REST API.
    Run `{"symbols":["T99"]}` to see a tool result with `isError: true`, the
    valid range, and an example of a corrected call.
 
-Levels 1–3 are complete. Level 4 will add the summary button and verify the
-LLM's output against server-computed facts.
+## Level 4
+
+Click **Summarize** on the watchlist to get a timestamped snapshot of the
+biggest mover and stale tickers. The server calculates both from simulated
+quotes and sends the formatted facts to OpenRouter. It checks the resulting
+numbers against those facts and falls back to a two-line template if no
+answer passes.
+
+Copy `.env.example` to `.env.local` if you do not already have it. Set
+`OPENROUTER_API_KEY` to a key issued by OpenRouter and configure the ordered
+free-model list in `OPENROUTER_MODELS`:
+
+```dotenv
+OPENROUTER_MODELS=google/gemma-4-31b-it:free,nvidia/nemotron-3.5-lightning:free,openrouter/free
+```
+
+Restart `npm run dev` after editing the file. The server tries up to three
+free models in order because free capacity can be rate limited. Without a
+key, the same button shows the server-generated fallback.
+The model call disables reasoning so the token budget is available for the
+short summary.
+
+Test the route from PowerShell with:
+
+```powershell
+curl.exe -X POST http://localhost:3000/api/summarize -H "Content-Type: application/json" --data-raw '{"symbols":["T01","T02","T03","T04","T05"]}'
+```
 
 ## AI mistake log
 
-Codex helped scaffold the app and implement and verify Levels 1–3. It first tried
+Codex helped scaffold the app and implement and verify the four levels. It first tried
 to run `create-next-app` in the repository root. The CLI rejected the existing
 `Files/` directory, so Codex generated the scaffold in a temporary directory
 and moved the generated files into the root.

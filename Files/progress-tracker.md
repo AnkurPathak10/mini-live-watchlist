@@ -47,6 +47,21 @@
 - Connected through the Inspector browser UI over Streamable HTTP, selected `get_quote`, and verified the T01/T02 result and recoverable T99 error.
 - Level 3 complete. Ran Prettier, ESLint, and `tsc --noEmit`.
 
+### Level 4
+
+- Confirmed Level 3 was tested and committed, and read the full Level 4 feature spec.
+- Created the ignored `.env.local` with the configured free-model order and a blank key, and added a blank `.env.example`.
+- Implemented shared price and change formatting, facts from the quote store, numeric output validation, and the free-model retry and fallback flow.
+- Added the Summarize panel with a disabled loading state, a result and timestamp, and a retryable request error.
+- Adjusted the watchlist rows and summary panel for narrow screens. Clarified how to reach and execute `get_quote` in the separate MCP Inspector app.
+- Verified the three configured models appear in OpenRouter's public curl catalog at zero prompt and completion cost.
+- Verified the local route with curl, including a two-line fallback with no key and the shared 400 error for T99. Controlled tests covered stale timing, biggest-mover ties, number rejection, free-model retry order, and network and validation fallback.
+- Checked Chrome at eight viewport widths from 280px to 1440px, including stale badge reflow, long summary text wrapping, loading, result captions, and error recovery.
+- Verified REST quotes, the SSE snapshot, MCP tool listing, and the summary of a live forced-stale ticker.
+- Simplified the fallback caption to show only the snapshot time. AI results still identify the model.
+- Authenticated curl returned HTTP 200 and the expected smoke-test response from Gemma. Full Gemma requests later returned HTTP 429. The diagnostic showed Nemotron used all 300 completion tokens on reasoning and returned no summary. With reasoning disabled, Nemotron returned summary text, so the app now requests that setting.
+- Checked that the key is absent from the served HTML and browser build assets.
+
 ### Remaining
 
 - Level 4: AI summary with server-computed facts and a number check.
@@ -59,3 +74,4 @@ None.
 ## AI Mistakes
 
 - Ran `create-next-app` in the repository root. The CLI rejected the existing `Files/` directory. Generated the scaffold in a temporary directory and moved the generated files into the root.
+- Added a ticker check that left an empty-array branch inferred as `never[]`. TypeScript caught the invalid `includes` calls, so I explicitly typed the extracted ticker list.

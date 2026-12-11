@@ -39,10 +39,13 @@ src/
     validate.ts              # Symbol validation (shared by API and MCP)
     watchlist.ts             # Watchlist constants and pure quote state updates
     get-quote.ts             # Level 3: quote tool logic
+    format.ts                # Shared INR and percentage formatting
     summary.ts               # Level 4: compute facts + number check
+    llm.ts                   # Level 4: server-side OpenRouter client
   components/
     Watchlist.tsx            # Table of 5 tickers
     TickerRow.tsx            # Price, change %, STALE badge
+    SummaryPanel.tsx         # Summarize button and snapshot result
   types.ts                   # Tick, Quote, Facts types
 ```
 
@@ -112,11 +115,13 @@ src/
 
 ### POST /api/summarize (Level 4)
 
-- Computes facts in code: biggest mover (symbol and change %) and the list of stale tickers.
-- Sends only those facts to the LLM with an instruction to use the numbers exactly.
-- After the response, extracts all numbers from the text and checks that each one
-  exists in the facts. If not, returns a template summary built in code.
-- Returns `{ summary: string }`.
+- Accepts `{ symbols: string[] }` and uses the shared symbol validator.
+- Uses the in-memory store to compute the biggest mover from the largest absolute
+  change since open and identify stale tickers.
+- Sends those facts to up to three configured free OpenRouter models in order.
+  Checks each answer's numbers, line count, and required ticker symbols.
+- Returns `{ summary, source: "ai", model }` for an accepted answer or
+  `{ summary, source: "fallback", reason }` for a template summary.
 
 ## Live Page (Level 2)
 

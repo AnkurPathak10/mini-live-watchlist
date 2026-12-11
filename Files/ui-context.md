@@ -35,6 +35,10 @@ Single centered column, max width about 640px.
 3. **Summary area** (Level 4 only): "Summarize" button under the card, and a box
    below it that shows the 2-3 line summary
 
+Below 400px, the stale badge wraps underneath the change percentage so the
+price and percentage keep their space. When there is room, it stays on the
+same line. Summary text wraps within the card at either width.
+
 ## Ticker Row
 
 Each row shows, left to right:
@@ -57,6 +61,7 @@ Each row shows, left to right:
 - **Disconnected**: show "Reconnecting..." in the header (`EventSource` retries by itself)
 - **Summarize loading**: button disabled and text "Summarizing..."
 - **Summarize error**: short message in the summary box. The app must not crash.
+- **Summary caption**: show the snapshot time. Include the model name when an AI answer passes validation.
 
 ## Border Radius and Spacing
 

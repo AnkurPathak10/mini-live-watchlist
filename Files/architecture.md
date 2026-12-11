@@ -24,7 +24,9 @@ Not used: database, auth, deployment, Redis, any state library.
 ```
 src/
   app/
-    page.tsx                 # Level 2: live watchlist page
+    layout.tsx               # Root App Router layout
+    globals.css              # Tailwind CSS and system color scheme
+    page.tsx                 # Starter page; Level 2 adds the live watchlist
     api/
       quotes/route.ts        # Level 1: GET /api/quotes?symbols=T01,T02
       stream/route.ts        # Level 2: SSE stream of ticks

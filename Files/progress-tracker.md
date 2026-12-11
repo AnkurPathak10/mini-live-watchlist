@@ -74,6 +74,11 @@
 - Updated the README with clean-checkout setup, both OpenRouter variables, the free-model order, and local verification steps for each level.
 - Verified the staged `.env.example` has the free-model list and a blank key field. Confirmed `.env.local` is ignored.
 
+## 2026-12-12
+
+- Reproduced the hydration warning by injecting the browser extension's `webcrx` attributes before React hydrated. Scoped the warning suppression to the root `<html>` element.
+- Verified that the watchlist loaded all five rows in Chrome with and without the injected root attributes. A mismatch on `<body>` still reported a warning.
+
 ## Open Questions
 
 None.

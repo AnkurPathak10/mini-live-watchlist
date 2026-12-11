@@ -60,12 +60,19 @@
 - Verified REST quotes, the SSE snapshot, MCP tool listing, and the summary of a live forced-stale ticker.
 - Simplified the fallback caption to show only the snapshot time. AI results still identify the model.
 - Authenticated curl returned HTTP 200 and the expected smoke-test response from Gemma. Full Gemma requests later returned HTTP 429. The diagnostic showed Nemotron used all 300 completion tokens on reasoning and returned no summary. With reasoning disabled, Nemotron returned summary text, so the app now requests that setting.
+- The full summary check rejected a single-line model reply. Made the prompt explicitly reserve separate lines for the mover and stale tickers while keeping the output checks.
 - Checked that the key is absent from the served HTML and browser build assets.
+- Re-ran curl against the full five-ticker endpoint. Nemotron Lightning returned an accepted two-line AI summary. Verified that the fallback browser caption now shows only the snapshot time.
+- Level 4 complete. Ran Prettier, ESLint, and `tsc --noEmit`.
 
 ### Remaining
 
-- Level 4: AI summary with server-computed facts and a number check.
 - Final submission materials described in the PDF: shared repository link, session recording, and demo video.
+
+### Submission setup
+
+- Updated the README with clean-checkout setup, both OpenRouter variables, the free-model order, and local verification steps for each level.
+- Verified the staged `.env.example` has the free-model list and a blank key field. Confirmed `.env.local` is ignored.
 
 ## Open Questions
 

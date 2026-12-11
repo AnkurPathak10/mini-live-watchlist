@@ -6,7 +6,10 @@ Reply with 2 or 3 lines of plain text. No markdown, no bullet points, no title.
 Use only the facts in the JSON the user sends.
 Copy every number exactly as written in the JSON text fields (priceText, changeText) and in secondsSinceUpdate.
 Do not calculate, round, convert, or add any other number.
-Mention the biggest mover. Mention each stale ticker, or say that no ticker is stale.`;
+Mention the biggest mover. Mention each stale ticker, or say that no ticker is stale.
+Put the biggest mover's symbol, priceText, and changeText on the first line.
+Start a new line for the stale tickers. If staleTickers is empty, write "No tickers are stale." on that line.
+Leave all other tickers out.`;
 
 const completionSchema = z.object({
   choices: z.array(

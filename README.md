@@ -1,21 +1,43 @@
 # Mini Live Watchlist
 
-Run the Next.js app locally with npm.
+A local Next.js and TypeScript app that simulates prices for 20 tickers and
+streams five of them to a live watchlist. All four assignment levels are
+implemented. Prices come from the simulator and reset when the server restarts.
+
+## Run locally
+
+From the repository root, use Node.js 24 and npm.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000).
+Open [localhost:3000](http://localhost:3000). The watchlist, quotes API, MCP
+tool, and built-in summary work immediately.
 
-The App Router entry point is [`src/app/page.tsx`](src/app/page.tsx).
-See the [Progress Tracker](Files/progress-tracker.md) for the current status.
+## Enable OpenRouter summaries
+
+Copy [`.env.example`](.env.example) to `.env.local` in the repository root.
+Use these settings and fill the blank `OPENROUTER_API_KEY` value with your own
+OpenRouter key.
+
+```dotenv
+OPENROUTER_API_KEY=
+OPENROUTER_MODELS=google/gemma-4-31b-it:free,nvidia/nemotron-3.5-lightning:free,openrouter/free
+```
+
+Restart `npm run dev` after editing `.env.local`. Keep the real key in
+`.env.local`, which Git ignores. The app tries up to three free models in the
+configured order. A blank key, provider failures, or rejected answers produce
+a built-in summary from the same snapshot.
 
 ## Level 1
 
-Request the latest quotes with `GET /api/quotes?symbols=T01,T02`. The response
-includes each requested ticker's symbol, price, sequence number, and timestamp.
+Open [a valid quotes request](http://localhost:3000/api/quotes?symbols=T01,T02)
+to see the two symbols, prices, sequence numbers, and timestamps in request
+order. Open [an invalid quotes request](http://localhost:3000/api/quotes?symbols=T99)
+to verify the HTTP 400 response and valid symbol range.
 
 The in-memory store accepts a tick only when its sequence number exceeds the
 current quote's sequence number. Duplicate and late ticks leave both the
@@ -47,15 +69,16 @@ after five seconds without a newer tick. The next accepted tick clears it.
 symbols or a comma-separated string and returns the latest INR quotes from
 the same in-memory store as the REST API.
 
-1. Leave `npm run dev` running and start `npx @modelcontextprotocol/inspector`
-   in a second terminal. Use `--web` if the command starts another interface.
+1. Leave `npm run dev` running and start
+   `npx @modelcontextprotocol/inspector --web` in a second terminal.
 2. In Inspector, choose **Add Servers → Add manually** if shown. Select
    **Streamable HTTP**, enter `http://localhost:3000/api/mcp`, and connect.
 3. Open **Tools** and select **get_quote**. Use **List Tools** if your
    Inspector version shows that button.
-4. Run `{"symbols":["T01","T02"]}` and check that both quotes appear in order.
-   Run `{"symbols":["T99"]}` to see a tool result with `isError: true`, the
-   valid range, and an example of a corrected call.
+4. In the **symbols** field, enter `["T01","T02"]` and click **Execute Tool**.
+   Both quotes should appear in order. To test validation, execute the tool
+   with `["T99"]`. The error includes the valid range and an example of a
+   corrected call.
 
 ## Level 4
 
@@ -65,25 +88,27 @@ quotes and sends the formatted facts to OpenRouter. It checks the resulting
 numbers against those facts and falls back to a two-line template if no
 answer passes.
 
-Copy `.env.example` to `.env.local` if you do not already have it. Set
-`OPENROUTER_API_KEY` to a key issued by OpenRouter and configure the ordered
-free-model list in `OPENROUTER_MODELS`:
-
-```dotenv
-OPENROUTER_MODELS=google/gemma-4-31b-it:free,nvidia/nemotron-3.5-lightning:free,openrouter/free
-```
-
-Restart `npm run dev` after editing the file. The server tries up to three
-free models in order because free capacity can be rate limited. Without a
-key, the same button shows the server-generated fallback.
-The model call disables reasoning so the token budget is available for the
-short summary.
+When an answer passes validation, the summary caption shows the model name
+and snapshot time. The built-in summary shows the snapshot time.
 
 Test the route from PowerShell with:
 
 ```powershell
 curl.exe -X POST http://localhost:3000/api/summarize -H "Content-Type: application/json" --data-raw '{"symbols":["T01","T02","T03","T04","T05"]}'
 ```
+
+The response includes the summary and a `source` of `ai` or `fallback`.
+
+## Checks
+
+```sh
+npm run lint
+npx tsc --noEmit
+```
+
+See the [Progress Tracker](Files/progress-tracker.md) for verification results.
+With more time, I would automate the checks for stale ticker recovery and
+rejected model responses.
 
 ## AI mistake log
 

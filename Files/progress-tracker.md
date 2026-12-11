@@ -36,9 +36,19 @@
 - Checked the sequence and stale boundary rules with controlled inputs and verified the freeze endpoint returns 404 in production.
 - Level 2 complete. Ran Prettier, ESLint, and `tsc --noEmit`.
 
+### Level 3
+
+- Confirmed Level 2 was tested and committed, and read the full Level 3 spec.
+- Installed `mcp-handler` and the official MCP server package at 2.5.0 with the existing Zod 4 dependency. Checked the installed handler documentation and SDK input validation.
+- Registered the `get_quote` tool and reused the REST endpoint's symbol validation and quote projection.
+- Verified stateless Streamable HTTP initialization and tool listing, live prices, input normalization and order, recoverable validation errors, REST parity, and the Level 2 SSE snapshot.
+- Verified that calling the tool first seeds the simulator. The Inspector CLI listed the tool in both protocol eras and returned the expected success and error results for valid symbols and T99.
+- Updated the architecture guide and README with the client connection and test steps.
+- Connected through the Inspector browser UI over Streamable HTTP, selected `get_quote`, and verified the T01/T02 result and recoverable T99 error.
+- Level 3 complete. Ran Prettier, ESLint, and `tsc --noEmit`.
+
 ### Remaining
 
-- Level 3: MCP `get_quote` and client verification.
 - Level 4: AI summary with server-computed facts and a number check.
 - Final submission materials described in the PDF: shared repository link, session recording, and demo video.
 

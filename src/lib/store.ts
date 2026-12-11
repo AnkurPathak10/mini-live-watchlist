@@ -34,3 +34,12 @@ export function getQuotes(symbols: string[]): Quote[] {
   }
   return result;
 }
+
+export function getQuoteTicks(symbols: string[]): Tick[] {
+  return getQuotes(symbols).map(({ symbol, price, seq, ts }) => ({
+    symbol,
+    price,
+    seq,
+    ts,
+  }));
+}

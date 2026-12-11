@@ -8,14 +8,14 @@ It is a 45-minute timed task, so keep everything small and simple.
 
 ## Stack
 
-| Layer      | Technology                                   | Role                                                          |
-| ---------- | -------------------------------------------- | ------------------------------------------------------------- |
-| Framework  | Next.js (App Router) + TypeScript            | UI pages and API route handlers in one app                    |
-| Live feed  | Server-Sent Events (SSE)                     | Pushes ticks from server to browser, one-way, auto-reconnect  |
-| Data       | In-memory `Map` on the server                | Latest price per symbol. No database. Resets on restart       |
-| MCP        | `@modelcontextprotocol/sdk` (streamable HTTP) | Exposes the `get_quote` tool at `/api/mcp`                    |
-| Validation | Zod                                          | Shared input validation for the REST API and the MCP tool     |
-| LLM        | OpenRouter (plain `fetch`)                   | Level 4 summary only. Key stays server-side in `.env.local`   |
+| Layer      | Technology                                     | Role                                                         |
+| ---------- | ---------------------------------------------- | ------------------------------------------------------------ |
+| Framework  | Next.js (App Router) + TypeScript              | UI pages and API route handlers in one app                   |
+| Live feed  | Server-Sent Events (SSE)                       | Pushes ticks from server to browser, one-way, auto-reconnect |
+| Data       | In-memory `Map` on the server                  | Latest price per symbol. No database. Resets on restart      |
+| MCP        | `mcp-handler` + `@modelcontextprotocol/server` | Exposes the `get_quote` tool at `/api/mcp`                   |
+| Validation | Zod                                            | Shared input validation for the REST API and the MCP tool    |
+| LLM        | OpenRouter (plain `fetch`)                     | Level 4 summary only. Key stays server-side in `.env.local`  |
 
 Not used: database, auth, deployment, Redis, any state library.
 
@@ -38,6 +38,7 @@ src/
     store.ts                 # In-memory latest-price store + seq rule
     validate.ts              # Symbol validation (shared by API and MCP)
     watchlist.ts             # Watchlist constants and pure quote state updates
+    get-quote.ts             # Level 3: quote tool logic
     summary.ts               # Level 4: compute facts + number check
   components/
     Watchlist.tsx            # Table of 5 tickers
@@ -100,12 +101,13 @@ src/
   the duration in milliseconds. Returns 400 for invalid input and 404 in
   production.
 
-### POST /api/mcp (Level 3)
+### GET and POST /api/mcp (Level 3)
 
-- MCP streamable HTTP server with one tool: `get_quote`.
-- Input: `{ symbols: string[] }`. Output: latest price for each symbol.
-- Invalid input returns a text error an LLM can recover from, for example:
-  `Unknown symbol "T99". Valid symbols are T01 to T20. Call get_quote again with a valid list.`
+- Stateless Streamable HTTP MCP server with one tool, `get_quote`.
+- Input is `{ symbols: string[] | string }`. Output is text containing JSON
+  with the same quote fields and order as the REST API.
+- Invalid input returns a tool result with `isError: true` and a corrected
+  call example. Symbol errors reuse the REST validation messages.
 - Tested with `npx @modelcontextprotocol/inspector`.
 
 ### POST /api/summarize (Level 4)

@@ -40,13 +40,29 @@ With the watchlist open in development, visit
 second tab to freeze T01 for eight seconds. The row dims and shows **STALE**
 after five seconds without a newer tick. The next accepted tick clears it.
 
-Levels 1 and 2 are complete. Level 3 will expose `get_quote` over MCP, and
-Level 4 will add the summary button and verify the LLM's output against
-server-computed facts.
+## Level 3
+
+`mcp-handler` mounts the official MCP server as a Next.js route at
+`http://localhost:3000/api/mcp`. The `get_quote` tool accepts an array of
+symbols or a comma-separated string and returns the latest INR quotes from
+the same in-memory store as the REST API.
+
+1. Leave `npm run dev` running and start `npx @modelcontextprotocol/inspector`
+   in a second terminal. Use `--web` if the command starts another interface.
+2. In Inspector, choose **Add Servers → Add manually** if shown. Select
+   **Streamable HTTP**, enter `http://localhost:3000/api/mcp`, and connect.
+3. Open **Tools** and select **get_quote**. Use **List Tools** if your
+   Inspector version shows that button.
+4. Run `{"symbols":["T01","T02"]}` and check that both quotes appear in order.
+   Run `{"symbols":["T99"]}` to see a tool result with `isError: true`, the
+   valid range, and an example of a corrected call.
+
+Levels 1–3 are complete. Level 4 will add the summary button and verify the
+LLM's output against server-computed facts.
 
 ## AI mistake log
 
-Codex helped scaffold the app and implement and verify Levels 1 and 2. It first tried
+Codex helped scaffold the app and implement and verify Levels 1–3. It first tried
 to run `create-next-app` in the repository root. The CLI rejected the existing
 `Files/` directory, so Codex generated the scaffold in a temporary directory
 and moved the generated files into the root.

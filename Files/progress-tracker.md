@@ -16,6 +16,20 @@
 ### Level 1
 
 - Read the Level 1 feature specification and checked it against the core guides.
+- Added the shared tick and quote types, in-memory store, simulator, symbol validation, and quotes API.
+- Documented the quote endpoint, sequence rule, and hot-reload behavior in the README.
+- Read both pages of the task PDF. Its Level 1 requirements match the feature spec. The PDF also describes Levels 2–4 and the final submission materials.
+- Verified 20 seeded quotes at sequence 1, request order, normalization, deduplication, exact validation errors, and HTTP 405 for POST.
+- Observed 67 duplicates and 46 late ticks rejected across 636 deliveries in the first 30 seconds. T09 was frozen for 8 seconds. Sequences stayed monotonic through a route edit, and the simulator logged a single startup. Removed the temporary diagnostics.
+- Used a controlled clock and random inputs to verify price math, raw subscriber delivery and cleanup, preservation of opening price and last update time, and singleton reuse.
+- Level 1 complete. Ran Prettier, ESLint, and `tsc --noEmit`.
+
+### Remaining
+
+- Level 2: Live watchlist, SSE, and stale detection.
+- Level 3: MCP `get_quote` and client verification.
+- Level 4: AI summary with server-computed facts and a number check.
+- Final submission materials described in the PDF: shared repository link, session recording, and demo video.
 
 ## Open Questions
 
